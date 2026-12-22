@@ -174,9 +174,14 @@ impl Drop for Active {
     fn drop(&mut self) { self.0.fetch_sub(1, Ordering::SeqCst); }
 }
 
+/// Opened for reading and writing because Windows refuses to lock an append-only file.
+fn lock_file(home: &Path) -> std::io::Result<File> {
+    File::options().read(true).write(true).create(true).truncate(false).open(home.join("locks/scheduler"))
+}
+
 /// True while any process holds the scheduler lock.
 pub fn scheduler_running(home: &Path) -> bool {
-    File::options().create(true).append(true).open(home.join("locks/scheduler")).is_ok_and(|f| f.try_lock().is_err())
+    lock_file(home).is_ok_and(|f| matches!(f.try_lock(), Err(std::fs::TryLockError::WouldBlock)))
 }
 
 impl Host {
@@ -243,7 +248,7 @@ fn run_loop(mut store: Store, shutdown: Arc<AtomicBool>, active: Arc<AtomicUsize
         let mut step = || -> Result<()> {
             if lock.is_none() && last_try.is_none_or(|t| t.elapsed().as_secs() >= 3) {
                 last_try = Some(std::time::Instant::now());
-                let f = File::options().create(true).append(true).open(home.join("locks/scheduler"))?;
+                let f = lock_file(&home)?;
                 if f.try_lock().is_ok() {
                     lock = Some(f);
                     primary.store(true, Ordering::SeqCst);
