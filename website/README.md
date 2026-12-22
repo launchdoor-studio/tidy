@@ -1,6 +1,6 @@
 # Tidy website
 
-Marketing site for [Tidy](https://github.com/maskedsyntax/tidy) built with **SvelteKit**, fully **prerendered** for SEO and static hosting.
+Marketing site for [Tidy](https://github.com/launchdoor-studio/tidy) built with **SvelteKit**, fully **prerendered** for SEO and static hosting.
 
 ## Positioning
 
