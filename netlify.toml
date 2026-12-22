@@ -1,5 +1,5 @@
 # Marketing site lives in /website (SvelteKit static export).
-# Without this, Netlify deploys the Flutter monorepo root → no index.html → 404.
+# Without this, Netlify deploys the repository root → no index.html → 404.
 
 [build]
   base = "website"

@@ -1,0 +1,21 @@
+[package]
+name = "tidy-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "tidyctl"
+path = "src/main.rs"
+
+[dependencies]
+tidy-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+clap = { version = "4", features = ["derive", "env"] }
+notify-rust = "4"
+ctrlc = { version = "3", features = ["termination"] }
+
+[dev-dependencies]
+tempfile = "3"

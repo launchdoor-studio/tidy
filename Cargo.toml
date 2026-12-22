@@ -1,0 +1,19 @@
+[workspace]
+resolver = "2"
+members = ["crates/tidy-core", "crates/tidy-cli", "src-tauri"]
+default-members = ["crates/tidy-core", "crates/tidy-cli"]
+
+[workspace.package]
+version = "2.0.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+tidy-core = { path = "crates/tidy-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", features = ["serde"] }
+
+[profile.release]
+strip = true
+lto = "thin"

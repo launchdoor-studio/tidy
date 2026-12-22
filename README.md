@@ -1,97 +1,64 @@
 # Tidy
 
-A polished desktop Todo app for **macOS** and **Linux**, built with Flutter.
+A calendar that can run things. Put your own tasks and your scripts on the same timeline, on your own computer, with no account.
 
-## Features
+- **Tasks** are things you do. They carry notes, files, links, text to copy, a checklist and reminders.
+- **Jobs** are scripts Tidy runs: Python, shell, PowerShell, JavaScript or any program, with arguments, variables, a timeout, retries and saved output.
+- Both can repeat, live in coloured calendars, and be dragged to another time.
+- Everything in the app can also be done from the command line, so scripts and AI agents can fill your calendar.
 
-- **Multiple lists** with colored icons (Work, Personal, Learning, …)
-- **All Tasks** aggregate view with list badges so you can see which list each task belongs to
-- **Nested subtasks** — press **Tab** to indent, **Shift+Tab** to outdent
-- **Themes**: System (default), Light, Dark
-- **Command palette** (`⌘K` / `Ctrl+K`) to switch theme, navigate lists, create lists, and more
-- **AI assistant pane** (BYOK) — control lists/tasks with natural language via Groq, xAI, OpenAI, or any OpenAI-compatible API
-- **Adaptive layout** — hide lists and/or assistant for a pen-and-paper focus mode, or open both for a full AI workspace (layout is remembered)
-- Local JSON persistence (survives restarts)
-- Smooth desktop interactions and animations
+## Command line
 
-## Keyboard shortcuts
-
-| Shortcut | Action |
-|----------|--------|
-| `⌘/Ctrl+K` | Command palette |
-| `⌘/Ctrl+B` | Toggle lists sidebar |
-| `⌘/Ctrl+J` | Toggle AI assistant pane |
-| `⌘/Ctrl+.` | Focus mode (tasks only) |
-| `⌘/Ctrl+⇧.` | Full mode (all panes) |
-| `⌘/Ctrl+1…9` | Switch list (1 = All Tasks) |
-| `⌘/Ctrl+N` | New list |
-| `Tab` | Indent task → subtask |
-| `Shift+Tab` | Outdent |
-| `Enter` | New sibling task (while editing) |
-| `Esc` | Close palette |
-
-## Run
-
-Requirements: Flutter 3.22+ with desktop enabled.
+Install it from **Settings > Command line**. That adds `tidy` and `tidyctl` to `~/.local/bin`. They are the same program. macOS ships an unrelated `/usr/bin/tidy`, so use `tidyctl` if `tidy` opens that one.
 
 ```bash
-# macOS
-flutter run -d macos
+tidyctl add "Post reel: grid systems" --calendar Patterns --at "tomorrow 18:00" \
+  --attach reel.mp4 --attach cover.jpg --copy caption=@caption.txt \
+  --check "Upload reel" --check "Paste caption" --remind 1h --json
 
-# Linux
-flutter run -d linux
+tidyctl job "Threads autopost" --run ./post.py --at "tomorrow 9am" --repeat weekdays --retries 2
 ```
 
-Release builds:
+`tidyctl guide` prints full instructions, written so you can hand them to an agent.
+
+## How the schedule works
+
+- Jobs and reminders need Tidy running. Closing the window leaves it in the menu bar or tray; quitting stops the schedule. Turn on **Start Tidy at login** to keep it going, or use `tidyctl daemon` without the app.
+- If your computer was asleep, a missed job runs once when it is under an hour late. Each job can change that.
+- A job cut off by a crash or shutdown is marked interrupted and is not run again automatically, because it may have partly finished.
+- Jobs run with your user's full permissions. Only schedule scripts you trust.
+
+## Your data
+
+A SQLite database, attached files and run logs live in one folder:
+
+| System | Folder |
+| --- | --- |
+| macOS | `~/Library/Application Support/studio.launchdoor.tidy` |
+| Linux | `~/.local/share/studio.launchdoor.tidy` |
+| Windows | `%APPDATA%\studio.launchdoor.tidy` |
+
+Set `TIDY_HOME` to use another folder. Job variables are stored unencrypted there. They are hidden in output and left out of backups unless you ask for them.
+
+## Develop
+
+Needs Rust, Node 22 and the [Tauri system libraries](https://v2.tauri.app/start/prerequisites/).
 
 ```bash
-flutter build macos
-flutter build linux
-```
-
-## AI assistant (BYOK)
-
-1. Open **Settings** (gear) → **AI**.
-2. Pick a provider (Groq is default) or set a custom base URL + model.
-3. Paste your API key (stored only on this machine in app support data).
-4. Ask things like:
-   - “Move Workout to Work”
-   - “Create a list called Errands”
-   - “Reorder Learning tasks by importance”
-   - “Mark Design app UI incomplete”
-
-The model uses tool calls against your local workspace (create/update/delete lists & tasks, move, reorder, switch list).
-
-## Project layout
-
-```
-lib/
-  main.dart / app.dart
-  core/          theme, icons, persistence, shortcuts
-  domain/        Task, TodoList, AppSettings, AiSettings
-  data/          repositories
-  state/         Riverpod controllers
-  ai/            OpenAI-compatible client, tools, executor
-  ui/            shell, sidebar, tasks, chat, palette, dialogs
-  seed/          first-launch demo data
-website/         SvelteKit marketing site (static, SEO-ready)
-```
-
-## Website
-
-Marketing site lives in [`website/`](website/) (SvelteKit + static adapter).
-
-```bash
-cd website
 npm install
-npm run dev      # local preview
-npm run build    # writes website/build
+npx tauri dev                 # run the app
+cargo test && npm test        # core, command line and interface tests
+npx tauri build               # installers in target/release/bundle
 ```
 
-Tagline: *As minimal as pen and paper. As maximal as AI can go.*
+| Folder | What's there |
+| --- | --- |
+| `crates/tidy-core` | Storage, repeats, scheduler, script runner |
+| `crates/tidy-cli` | The command line |
+| `src-tauri` | Windows, tray, notifications |
+| `src` | The Vue interface |
+| `website` | The marketing site |
 
-See [website/README.md](website/README.md) for SEO notes and deploy tips. Set `site.url` in `website/src/lib/seo.ts` before production.
-
-## License
+## Licence
 
 See [LICENSE](LICENSE).
