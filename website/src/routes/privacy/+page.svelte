@@ -1,82 +1,45 @@
 <script lang="ts">
 	import Footer from '$lib/components/Footer.svelte';
 	import Header from '$lib/components/Header.svelte';
-	import { site } from '$lib/seo';
 </script>
 
 <Header />
 
-<main id="main" class="section legal">
-	<div class="container legal-card card">
-		<p class="eyebrow">Privacy Policy</p>
-		<h1>Privacy Policy</h1>
-		<p>Last updated: July 29, 2026</p>
+<main id="main" class="wrap page">
+	<h1>Privacy</h1>
+	<p class="soft">Last updated 22 December 2026</p>
 
-		<h2>Data collection</h2>
-		<p>
-			Tidy does not collect personal data, analytics, crash reports, usage data, or tracking data.
-			There is no Tidy account and no Tidy cloud service.
-		</p>
+	<h2>What Tidy collects</h2>
+	<p>
+		Nothing. Tidy has no account, no cloud service, no analytics and no crash reporting.
+	</p>
 
-		<h2>Local data</h2>
-		<p>
-			Your lists, tasks, and app settings are stored locally on your device. API keys are stored in
-			macOS Keychain.
-		</p>
+	<h2>What stays on your computer</h2>
+	<p>
+		Your calendars, tasks, jobs, attached files, settings and the output of your scripts are kept in
+		a folder on your computer. Variables you give a job, such as access tokens, are stored there
+		without encryption. Tidy hides their values on screen and leaves them out of backups unless you
+		choose to include them.
+	</p>
 
-		<h2>AI assistant</h2>
-		<p>
-			The AI assistant is optional and does nothing until you provide your own API key. When you use
-			the assistant, Tidy sends the conversation and relevant workspace context to the AI provider
-			you configured. That provider processes the request under its own privacy policy and terms.
-		</p>
+	<h2>What your scripts do</h2>
+	<p>
+		Jobs run the scripts you choose, with the same access to your computer and the internet that you
+		have. Anything a script sends elsewhere is between you and the service it contacts.
+	</p>
 
-		<h2>Third parties</h2>
-		<p>
-			Tidy does not sell data and does not share data for advertising. Network requests are made only
-			when you use the AI assistant with the provider you choose.
-		</p>
+	<h2>Downloads and support</h2>
+	<p>
+		The app’s downloads, source code and support issues are hosted by GitHub, which handles your visit
+		under its own privacy policy.
+	</p>
 
-		<h2>Support</h2>
-		<p>
-			If you contact support through GitHub, the information you provide is handled by GitHub under
-			GitHub’s policies. Support is available at <a href={site.support}>tidy.maskedsyntax.com/support</a>.
-		</p>
-	</div>
+	<h2>Version 1 from the Mac App Store</h2>
+	<p>
+		The earlier to-do app had an optional AI assistant. If you still use it with your own API key, it
+		sends your conversation and relevant lists to the AI provider you chose. The current version has
+		no built-in assistant.
+	</p>
 </main>
 
 <Footer />
-
-<style>
-	.legal-card {
-		max-width: 48rem;
-		padding: clamp(1.5rem, 4vw, 2.5rem);
-	}
-
-	.eyebrow {
-		margin: 0 0 0.7rem;
-		font-size: 0.82rem;
-		font-weight: 600;
-		color: var(--text-faint);
-	}
-
-	h1,
-	h2 {
-		margin: 0 0 0.85rem;
-	}
-
-	h2 {
-		padding-top: 1rem;
-		font-size: 1.15rem;
-	}
-
-	p {
-		color: var(--text-muted);
-		line-height: 1.6;
-	}
-
-	a {
-		color: var(--accent-ink);
-		font-weight: 600;
-	}
-</style>

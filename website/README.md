@@ -4,7 +4,7 @@ Marketing site for [Tidy](https://github.com/launchdoor-studio/tidy) built with 
 
 ## Positioning
 
-> As minimal as pen and paper. As maximal as AI can go.
+> A calendar that runs your scripts, too.
 
 ## Develop
 
@@ -35,12 +35,13 @@ Output is static under `website/build/` (via `@sveltejs/adapter-static`).
 | Web manifest | `static/site.webmanifest` |
 | Semantic HTML, skip link, FAQ details | `+page.svelte` |
 
-### Before production
+## Turning on the download
 
-1. Set the real domain in `src/lib/seo.ts` (`site.url`).
-2. Update `static/robots.txt` and `static/sitemap.xml` to match.
-3. Replace `static/og.png` with a 1200×630 branded image if desired.
-4. Point download CTAs at real release assets when available.
+The download button stays off until there is a signed build to download.
+
+1. Attach the signed and notarized disk image to a GitHub release tagged `v<version>`.
+2. In `src/lib/seo.ts`, set `version` to match and `available` to `true`.
+3. Check that the `mac` link there opens the file.
 
 ## Deploy
 

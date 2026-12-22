@@ -1,5 +1,5 @@
 export const load = () => ({
 	title: 'Support | Tidy',
-	description: 'Get support for Tidy for macOS.',
+	description: 'Get help with Tidy.',
 	canonicalPath: '/support'
 });

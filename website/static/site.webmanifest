@@ -1,11 +1,11 @@
 {
   "name": "Tidy",
   "short_name": "Tidy",
-  "description": "As minimal as pen and paper. As maximal as AI can go. Desktop todos for macOS and Linux.",
+  "description": "A calendar that runs your scripts, too.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#E8E2D8",
-  "theme_color": "#E8E2D8",
+  "background_color": "#e6eaf3",
+  "theme_color": "#e6eaf3",
   "lang": "en",
   "icons": [
     {

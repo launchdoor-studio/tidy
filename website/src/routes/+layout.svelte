@@ -15,7 +15,6 @@
 <svelte:head>
 	<title>{title}</title>
 	<meta name="description" content={description} />
-	<meta name="keywords" content={site.keywords} />
 	<meta name="author" content="Tidy" />
 	<meta
 		name="robots"
@@ -34,15 +33,15 @@
 	<meta property="og:image" content={ogImage} />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
-	<meta property="og:image:alt" content="Tidy: desktop todo app for macOS and Linux" />
+	<meta property="og:image:alt" content="Tidy, a calendar that runs your scripts, too, with its raccoon mascot" />
 
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content={title} />
 	<meta name="twitter:description" content={description} />
 	<meta name="twitter:image" content={ogImage} />
-	<meta name="twitter:image:alt" content="Tidy: desktop todo app for macOS and Linux" />
+	<meta name="twitter:image:alt" content="Tidy, a calendar that runs your scripts, too, with its raccoon mascot" />
 
-	<meta name="theme-color" content="#E8E2D8" />
+	<meta name="theme-color" content="#e6eaf3" />
 </svelte:head>
 
 <a class="skip-link" href="#main">Skip to content</a>
@@ -56,9 +55,9 @@
 		top: -100px;
 		z-index: 1000;
 		padding: 0.6rem 1rem;
-		background: var(--text);
-		color: var(--clay-bright);
-		border-radius: var(--radius-sm);
+		background: var(--navy);
+		color: #fff;
+		border-radius: 0.6rem;
 		font-weight: 600;
 		text-decoration: none;
 	}

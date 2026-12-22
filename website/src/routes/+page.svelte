@@ -1,274 +1,198 @@
 <script lang="ts">
-	import Header from '$lib/components/Header.svelte';
+	import { onMount } from 'svelte';
 	import Footer from '$lib/components/Footer.svelte';
-	import AppMock from '$lib/components/AppMock.svelte';
-	import Spectrum from '$lib/components/Spectrum.svelte';
+	import Header from '$lib/components/Header.svelte';
 	import JsonLd from '$lib/components/JsonLd.svelte';
-	import { site } from '$lib/seo';
+	import { faqs, release, site } from '$lib/seo';
 
-	const prompts = [
-		'Plan a Travel list: pack, flights, hotel.',
-		'Move gym tasks to Personal and put legs first.',
-		'Mark design polish done and delete the spike.',
-		'What’s on my plate across all lists?',
-		'Create Learning with Rust and a side project.',
-		'Clean up completed tasks in Work.'
+	// The raccoon keeps time as you scroll through the day, as it does in the app.
+	const day = [
+		{ at: 480, pose: 'working' },
+		{ at: 630, pose: 'approve' },
+		{ at: 1080, pose: 'alert' },
+		{ at: 1200, pose: 'failed' }
 	];
+	let list: HTMLElement;
+	let minute = $state(480);
+	const pose = $derived(day.findLast((d) => minute >= d.at - 20)!.pose);
+	const clock = $derived(
+		`${Math.floor((minute + 720) / 60) % 12 || 12}:${String(minute % 60).padStart(2, '0')} ${minute < 720 ? 'am' : 'pm'}`
+	);
 
-	const features = [
-		{
-			title: 'Multiple lists',
-			body: 'Work, Personal, Learning, or whatever you name. Soft colored dots keep context obvious.',
-			dot: 'var(--dot-blue)'
-		},
-		{
-			title: 'Nested subtasks',
-			body: 'Tab to indent, Shift+Tab to outdent. Break big work into steps without leaving the keyboard.',
-			dot: 'var(--dot-sage)'
-		},
-		{
-			title: 'All Tasks view',
-			body: 'See everything in one place with list badges so you always know where a task belongs.',
-			dot: 'var(--dot-lilac)'
-		},
-		{
-			title: 'Command palette',
-			body: '⌘K / Ctrl+K switches themes, jumps lists, creates lists, and opens settings instantly.',
-			dot: 'var(--dot-blue)'
-		},
-		{
-			title: 'Adaptive layout',
-			body: 'Focus mode for pen-and-paper calm, or full mode with lists + assistant. Layout is remembered.',
-			dot: 'var(--dot-sage)'
-		},
-		{
-			title: 'Local-first',
-			body: 'JSON on disk. No signup for core use. Your notebook stays on your machine.',
-			dot: 'var(--dot-lilac)'
-		}
-	];
+	onMount(() => {
+		let frame = 0;
+		const measure = () => {
+			frame = 0;
+			const line = innerHeight * 0.42;
+			const tops = [...list.children].map((e) => e.getBoundingClientRect().top - line);
+			let i = tops.findLastIndex((t) => t <= 0);
+			if (i < 0) minute = day[0].at;
+			else if (i === day.length - 1) minute = day[i].at;
+			else {
+				const part = -tops[i] / (tops[i + 1] - tops[i]);
+				// Whole five-minute steps keep the clock readable while scrolling.
+				minute = Math.round((day[i].at + part * (day[i + 1].at - day[i].at)) / 5) * 5;
+			}
+		};
+		const queue = () => (frame ||= requestAnimationFrame(measure));
+		measure();
+		addEventListener('scroll', queue, { passive: true });
+		addEventListener('resize', queue);
+		return () => {
+			cancelAnimationFrame(frame);
+			removeEventListener('scroll', queue);
+			removeEventListener('resize', queue);
+		};
+	});
 
-	const shortcuts = [
-		{ keys: ['⌘/Ctrl', 'K'], action: 'Command palette' },
-		{ keys: ['⌘/Ctrl', 'B'], action: 'Toggle lists sidebar' },
-		{ keys: ['⌘/Ctrl', 'J'], action: 'Toggle AI assistant' },
-		{ keys: ['⌘/Ctrl', '.'], action: 'Focus mode (tasks only)' },
-		{ keys: ['⌘/Ctrl', '⇧', '.'], action: 'Full mode (all panes)' },
-		{ keys: ['⌘/Ctrl', 'N'], action: 'New list' },
-		{ keys: ['⌘/Ctrl', '1…9'], action: 'Switch list' },
-		{ keys: ['Tab'], action: 'Indent subtask' },
-		{ keys: ['Shift', 'Tab'], action: 'Outdent' }
-	];
-
-	const providers = ['Groq', 'xAI (Grok)', 'OpenAI', 'OpenRouter', 'Custom endpoint'];
-
-	const faqs = [
-		{
-			q: 'Do I need an API key to use Tidy?',
-			a: 'No. Tidy works fully as a local desktop todo app without AI. Add a key only when you want the assistant.'
-		},
-		{
-			q: 'Where is my data stored?',
-			a: 'Lists and tasks live as local JSON on your device. They survive restarts and do not require an account.'
-		},
-		{
-			q: 'Which AI providers work?',
-			a: 'Bring your own key for Groq, xAI (Grok), OpenAI, OpenRouter, or any OpenAI-compatible base URL and model.'
-		},
-		{
-			q: 'Does AI change real tasks, or only chat?',
-			a: 'Real changes. The assistant can create and update lists and tasks, nest subtasks, move, reorder, complete, and delete. Then it confirms in plain language.'
-		},
-		{
-			q: 'Which platforms are supported?',
-			a: 'macOS and Linux, powered by Flutter. Desktop builds are coming soon.'
-		},
-		{
-			q: 'Is Tidy open source?',
-			a: 'Yes. MIT licensed. Inspect the code, fork it, ship your own builds.'
-		}
+	const details = [
+		['Repeats', 'Every weekday, every two hours, the last Friday of the month. Change one, the rest, or all of them.'],
+		['Retries and time limits', 'Try a flaky script again after a pause, and stop one that hangs.'],
+		['Sleep and restarts', 'A job missed while your computer slept runs once when it wakes, if it isn’t too late.'],
+		['Several calendars', 'Give each project a colour, and hide the ones you aren’t working on.'],
+		['Timezones', 'Schedule in one timezone and see the hours for others alongside it.'],
+		['Backups', 'Save events, files and history to one file, and restore it on another computer.']
 	];
 </script>
 
 <JsonLd />
-
 <Header />
 
 <main id="main">
-	<!-- Hero: centered copy sitting above the live app mock -->
-	<section class="hero section" aria-labelledby="hero-heading">
-		<div class="container hero-inner">
-			<div class="hero-copy">
-				<p class="kicker">Desktop todos for macOS &amp; Linux</p>
-				<h1 id="hero-heading">
-					As minimal as pen and paper.<br />
-					As maximal as AI can go.
-				</h1>
-				<p class="lead hero-lead">
-					A quiet, local-first todo app. Use it like a notebook, or plug in your own AI key and
-					manage lists in plain language.
-				</p>
-				<div class="hero-cta">
-					<a class="btn btn-primary" href="#download">Get Tidy</a>
-					<a class="btn btn-secondary" href="#spectrum">See the spectrum</a>
-				</div>
-				<p class="hero-meta">
-					<span class="dot" style:background="var(--dot-blue)"></span>
-					Local-first
-					<span class="sep">·</span>
-					<span class="dot" style:background="var(--dot-sage)"></span>
-					BYOK AI
-					<span class="sep">·</span>
-					<span class="dot" style:background="var(--dot-lilac)"></span>
-					MIT open source
-				</p>
+	<section class="wrap hero">
+		<h1>A calendar that runs your scripts, too</h1>
+		<div class="intro">
+			<p>
+				Put the things you do and the things your computer does on one timeline. Tidy reminds you about
+				yours, runs its own, and keeps it all on your machine.
+			</p>
+			<div class="actions">
+				{#if release.available}
+					<a class="btn main" href={release.mac}>Download for Mac</a>
+				{:else}
+					<a class="btn main" href="#download">Get Tidy for Mac</a>
+				{/if}
+				<a class="btn" href="#day">See a day with it</a>
 			</div>
+		</div>
+		<figure class="window">
+			<span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+			<img src="/shots/week.webp" width="2360" height="1480" fetchpriority="high"
+				alt="Tidy’s week view. Tasks and scheduled scripts share the same days, and a raccoon sits beside the line marking the current time." />
+		</figure>
+	</section>
 
-			<div class="hero-visual">
-				<AppMock mode="ai" />
+	<section id="day" class="wrap day" aria-labelledby="day-title">
+		<h2 id="day-title">One day, both kinds of work</h2>
+		<div class="timeline">
+			<div class="now" aria-hidden="true">
+				<img src="/mascot/{pose}.webp" width="96" height="96" alt="" />
+				<span>{clock}</span>
+			</div>
+			<div class="events" bind:this={list}>
+				<article>
+					<div class="copy">
+						<h3><span class="glyph job"></span>8 am: a script runs itself</h3>
+						<p>
+							A job is any script or program on your computer: Python, shell, PowerShell, JavaScript or a
+							compiled tool. Tidy starts it on time and saves everything it prints.
+						</p>
+					</div>
+					<div class="log">
+						<p><b>Publish queued posts</b><span class="ok">Finished</span></p>
+						<pre>Publishing post 1 of 3
+Publishing post 2 of 3
+Publishing post 3 of 3
+Done. 3 posts live.</pre>
+					</div>
+				</article>
+
+				<article>
+					<div class="copy">
+						<h3>10:30 am: your agent fills the calendar</h3>
+						<p>
+							Everything in the app also works from the command line. Ask Codex, Claude or your own script to line
+							up a post, and it can attach the video, caption and checklist in one go. Running
+							<code>tidyctl guide</code> teaches it how.
+						</p>
+					</div>
+					<div class="log">
+						<pre><span class="dim">$</span> tidyctl add "Post reel: studio tour" \
+    --calendar Studio --at "thu 18:00" \
+    --attach studio-tour.mp4 \
+    --copy caption=@caption.txt \
+    --check "Upload reel" \
+    --check "Paste caption"</pre>
+					</div>
+				</article>
+
+				<article>
+					<div class="copy">
+						<h3><span class="glyph task"></span>6 pm: it’s your turn</h3>
+						<p>
+							A task is something only you can do. When the reminder comes, the video, the caption and the steps are
+							already there. Copy, post, tick it off, or snooze it for later.
+						</p>
+					</div>
+					<img class="panel" src="/shots/task.webp" width="724" height="1192" loading="lazy"
+						alt="A task called Post reel: studio tour, with a four-step checklist, an attached video and a caption with a Copy button." />
+				</article>
+
+				<article>
+					<div class="copy">
+						<h3><span class="glyph job"></span>8 pm: something breaks, and you hear about it</h3>
+						<p>
+							When a job fails you get a notification with the reason, and the output is waiting in History. The
+							raccoon can sit on your desktop and tell you, too.
+						</p>
+					</div>
+					<div class="log">
+						<p><b>Back up shop</b><span class="bad">Failed</span></p>
+						<pre>Uploading site.tar.gz
+Error: token expired</pre>
+					</div>
+				</article>
 			</div>
 		</div>
 	</section>
 
-	<Spectrum />
+	<section class="wrap details" aria-labelledby="details-title">
+		<h2 id="details-title">The parts you’d otherwise script yourself</h2>
+		<dl>
+			{#each details as [name, text]}
+				<div><dt>{name}</dt><dd>{text}</dd></div>
+			{/each}
+		</dl>
+	</section>
 
-	<!-- AI -->
-	<section id="ai" class="section" aria-labelledby="ai-heading">
-		<div class="container">
-			<div class="ai-head">
-				<img class="ai-mark" src="/ai-mark.png" alt="" width="52" height="52" />
-				<h2 id="ai-heading">Not just chat. Real workspace control.</h2>
-				<p class="lead">
-					Most “AI todos” answer questions. Tidy’s assistant reads your workspace and makes real
-					changes: create lists, nest subtasks, reorder, complete, and clean up.
-				</p>
-			</div>
-
-			<div class="ai-grid">
-				<div class="prompts card">
-					<h3>Try saying…</h3>
-					<ul>
-						{#each prompts as prompt}
-							<li>
-								<span class="quote">“{prompt}”</span>
-							</li>
-						{/each}
-					</ul>
-				</div>
-				<div class="providers card">
-					<h3>Your model. Your keys.</h3>
-					<p class="muted">
-						No Tidy AI subscription. Bring any OpenAI-compatible provider.
+	<section id="download" class="download" aria-labelledby="download-title">
+		<div class="wrap">
+			<div>
+				<h2 id="download-title">Tidy for Mac</h2>
+				{#if release.available}
+					<p>Free and open source. Version {release.version} needs {release.needs}.</p>
+					<div class="actions">
+						<a class="btn main" href={release.mac}>Download for Mac</a>
+						<a class="btn ghost" href={site.github}>View the source</a>
+					</div>
+				{:else}
+					<p>
+						The download isn’t ready yet. It will be free and open source, for {release.needs}. Until then you can
+						follow along or build it yourself on GitHub.
 					</p>
-					<ul class="provider-list">
-						{#each providers as p, i}
-							<li>
-								<span
-									class="dot"
-									style:background={i % 3 === 0
-										? 'var(--dot-blue)'
-										: i % 3 === 1
-											? 'var(--dot-sage)'
-											: 'var(--dot-lilac)'}
-								></span>
-								{p}
-							</li>
-						{/each}
-					</ul>
-					<p class="privacy">
-						<strong>Privacy.</strong> Lists stay on your device. When AI is on, only the conversation
-						and workspace context you send go to the provider you chose.
-					</p>
-				</div>
+					<div class="actions"><a class="btn main" href={site.github}>View Tidy on GitHub</a></div>
+				{/if}
 			</div>
+			<img src="/mascot/logo.webp" width="260" height="260" loading="lazy" alt="Tidy’s raccoon holding a mint green calendar" />
 		</div>
 	</section>
 
-	<!-- Features -->
-	<section id="features" class="section features" aria-labelledby="features-heading">
-		<div class="container">
-			<div class="section-head">
-				<h2 id="features-heading">Still a real desktop app</h2>
-				<p class="lead">
-					AI is optional depth. Underneath is a calm, fast todo surface that holds up without it.
-				</p>
-			</div>
-
-			<ul class="feature-list">
-				{#each features as feature}
-					<li>
-						<span class="dot" style:background={feature.dot}></span>
-						<div>
-							<h3>{feature.title}</h3>
-							<p>{feature.body}</p>
-						</div>
-					</li>
-				{/each}
-			</ul>
-
-			<div class="shortcuts card">
-				<div>
-					<h3>Keyboard shortcuts</h3>
-					<p class="muted">Power-user defaults from day one.</p>
-				</div>
-				<table>
-					<caption class="sr-only">Tidy keyboard shortcuts</caption>
-					<thead>
-						<tr>
-							<th scope="col">Shortcut</th>
-							<th scope="col">Action</th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each shortcuts as row}
-							<tr>
-								<td>
-									{#each row.keys as key, i}
-										{#if i > 0}<span class="plus">+</span>{/if}
-										<kbd class="kbd">{key}</kbd>
-									{/each}
-								</td>
-								<td>{row.action}</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
-			</div>
-		</div>
-	</section>
-
-	<!-- Download -->
-	<section id="download" class="section download" aria-labelledby="download-heading">
-		<div class="container download-card card">
-			<div class="download-copy">
-				<p class="soon">Coming soon</p>
-				<h2 id="download-heading">macOS and Linux</h2>
-				<p class="lead">
-					Desktop builds are on the way. Flutter desktop, polished for the platforms that live on
-					your desk.
-				</p>
-
-				<div class="download-actions">
-					<a class="btn btn-primary" href={site.github} rel="noopener noreferrer" target="_blank">
-						View on GitHub
-					</a>
-				</div>
-			</div>
-		</div>
-	</section>
-
-	<!-- FAQ -->
-	<section id="faq" class="section section-tight" aria-labelledby="faq-heading">
-		<div class="container faq-wrap">
-			<h2 id="faq-heading">FAQ</h2>
-			<div class="faq-list">
-				{#each faqs as item}
-					<details class="faq card">
-						<summary>{item.q}</summary>
-						<p>{item.a}</p>
-					</details>
-				{/each}
-			</div>
+	<section id="questions" class="wrap questions" aria-labelledby="questions-title">
+		<h2 id="questions-title">Questions</h2>
+		<div>
+			{#each faqs as { q, a }}
+				<details><summary>{q}</summary><p>{a}</p></details>
+			{/each}
 		</div>
 	</section>
 </main>
@@ -276,366 +200,77 @@
 <Footer />
 
 <style>
-	.hero {
-		padding-top: clamp(2rem, 5vw, 3.25rem);
-		padding-bottom: clamp(2.5rem, 6vw, 4rem);
-	}
+	.hero { padding-block: clamp(2.5rem, 6vw, 5rem) clamp(4rem, 9vw, 7rem); }
+	h1 { max-width: 13em; }
+	.intro { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.5rem 3rem; margin: 1.5rem 0 clamp(2.25rem, 5vw, 3.5rem); }
+	.intro p { flex: 1 1 22rem; max-width: 35rem; font-size: 1.2rem; line-height: 1.55; color: var(--soft); }
+	.actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
 
-	.hero-inner {
-		display: grid;
-		gap: 2rem;
-		justify-items: center;
-		text-align: center;
-	}
+	.window { position: relative; overflow: hidden; border-radius: clamp(0.6rem, 1.4vw, 1.1rem); box-shadow: 0 0 0 1px #0b17362b, var(--shadow); background: var(--canvas); }
+	.lights { position: absolute; left: 1.6%; top: 2.9%; display: flex; gap: 0.7cqw; }
+	.window { container-type: inline-size; }
+	.lights i { width: 1.05cqw; height: 1.05cqw; border-radius: 50%; background: #ff5f57; }
+	.lights i:nth-child(2) { background: #febc2e; }
+	.lights i:nth-child(3) { background: #28c840; }
 
-	.hero-copy {
-		max-width: 42rem;
-	}
+	.day > h2 { max-width: 15em; margin-bottom: clamp(2rem, 5vw, 3.5rem); }
+	.timeline { display: grid; grid-template-columns: 7rem minmax(0, 1fr); }
+	.now { position: sticky; top: calc(42vh - 5.6rem); align-self: start; width: 6.25rem; padding-bottom: 0.35rem; border-bottom: 2.5px solid var(--coral); text-align: right; }
+	.now img { width: 96px; height: 96px; object-fit: contain; }
+	.now span { font-weight: 700; color: var(--coral); font-variant-numeric: tabular-nums; white-space: nowrap; }
+	.events { border-left: 1px solid var(--line); }
+	article { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem); align-items: start; min-height: 19rem; padding: 1.75rem 0 clamp(3rem, 7vw, 5rem) clamp(1.25rem, 3vw, 2.5rem); border-top: 1px solid var(--line); }
+	article h3 { display: flex; gap: 0.6rem; font-size: 1.4rem; line-height: 1.25; margin-bottom: 0.7rem; }
+	.copy p { color: var(--soft); max-width: 30rem; }
+	code { font: 0.9em var(--mono); color: var(--ink); }
+	/* The app's own signs: a circle is something you do, a square is something Tidy runs. */
+	.glyph { flex: none; width: 1.15rem; height: 1.15rem; margin-top: 0.3rem; }
+	.glyph.task { border: 2.5px solid var(--violet); border-radius: 50%; }
+	.glyph.job { border-radius: 0.3rem; background: var(--violet) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3.6 2.6v4.8L7.4 5z' fill='%23fff'/%3E%3C/svg%3E") center / contain; }
 
-	.kicker {
-		margin: 0 0 0.75rem;
-		font-size: 0.92rem;
-		font-weight: 500;
-		color: var(--text-muted);
-	}
+	.log { border-radius: 0.9rem; background: var(--navy); color: #dfe6f7; padding: 1.1rem 1.25rem; overflow: hidden; }
+	.log p { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.7rem; }
+	.log b { font-weight: 600; }
+	.log pre { margin: 0; overflow-x: auto; font: 0.88rem/1.75 var(--mono); }
+	.ok { color: var(--mint); }
+	.bad { color: #ff9080; }
+	.dim { color: #8e9abd; }
+	.panel { width: min(100%, 21rem); border-radius: 0.9rem; box-shadow: var(--shadow); }
 
-	.hero-copy h1 {
-		margin: 0 0 1rem;
-	}
+	.details { padding-block: clamp(3rem, 7vw, 5.5rem) clamp(4rem, 9vw, 7rem); }
+	.details h2 { max-width: 15em; }
+	dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 2rem 3rem; margin-top: 2.25rem; }
+	dt { font-weight: 650; }
+	dd { color: var(--soft); max-width: 24rem; }
 
-	.hero-lead {
-		margin: 0 auto 1.4rem;
-	}
+	.download { background: var(--navy); color: #fff; }
+	.download .wrap { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding-block: clamp(3rem, 7vw, 5rem); }
+	.download p { max-width: 33rem; margin: 0.9rem 0 1.6rem; color: #c3cde6; font-size: 1.12rem; }
+	.download img { width: clamp(8rem, 24vw, 16rem); filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff); }
+	.download .main { box-shadow: none; }
+	.ghost { background: none; box-shadow: inset 0 0 0 1.5px #52618f; }
+	.ghost:hover { color: #fff; background: #ffffff14; }
+	.download :focus-visible { outline-color: var(--mint); }
 
-	.hero-cta {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: 0.65rem;
-		margin-bottom: 1.25rem;
-	}
+	.questions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1.5rem 3rem; padding-block: clamp(4rem, 9vw, 7rem); }
+	details { border-top: 1px solid var(--line); }
+	details:last-child { border-bottom: 1px solid var(--line); }
+	summary { display: flex; justify-content: space-between; gap: 1rem; padding: 1.05rem 0; font-weight: 600; cursor: pointer; list-style: none; }
+	summary::-webkit-details-marker { display: none; }
+	summary::after { content: '+'; color: var(--soft); font-weight: 400; font-size: 1.35rem; line-height: 1.2; transition: transform 0.3s var(--spring); }
+	details[open] summary::after { transform: rotate(45deg); }
+	details p { max-width: 38rem; padding-bottom: 1.25rem; color: var(--soft); }
 
-	.hero-meta {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: center;
-		gap: 0.4rem 0.55rem;
-		margin: 0;
-		font-size: 0.88rem;
-		font-weight: 500;
-		color: var(--text-muted);
+	@media (max-width: 820px) {
+		article { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+		.questions { grid-template-columns: minmax(0, 1fr); }
 	}
-
-	.hero-meta .dot {
-		width: 0.45rem;
-		height: 0.45rem;
-	}
-
-	.sep {
-		color: var(--text-faint);
-		margin-inline: 0.1rem;
-	}
-
-	.hero-visual {
-		width: min(100%, 720px);
-		margin-top: 0.5rem;
-		text-align: left;
-	}
-
-	@media (min-width: 960px) {
-		.hero-visual {
-			width: 100%;
-			max-width: none;
-			margin-top: 1.25rem;
-		}
-	}
-
-	.ai-head {
-		max-width: 34rem;
-		margin-bottom: 1.75rem;
-	}
-
-	.ai-mark {
-		width: 3.1rem;
-		height: 3.1rem;
-		border-radius: 50%;
-		margin-bottom: 0.9rem;
-		box-shadow: 0 4px 14px rgba(91, 138, 196, 0.24);
-	}
-
-	.ai-head h2 {
-		margin: 0 0 0.7rem;
-	}
-
-	.ai-head .lead {
-		margin: 0;
-	}
-
-	.ai-grid {
-		display: grid;
-		gap: 1rem;
-	}
-
-	@media (min-width: 800px) {
-		.ai-grid {
-			grid-template-columns: 1.15fr 0.85fr;
-			gap: 1.15rem;
-		}
-	}
-
-	.prompts,
-	.providers {
-		padding: 1.3rem 1.35rem;
-	}
-
-	.prompts h3,
-	.providers h3 {
-		margin: 0 0 0.85rem;
-	}
-
-	.prompts ul {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		gap: 0.5rem;
-	}
-
-	.prompts li {
-		padding: 0.7rem 0.85rem;
-		border-radius: 14px;
-		background: var(--clay);
-		border: 1px solid color-mix(in srgb, var(--sand-deep) 30%, transparent);
-	}
-
-	.quote {
-		font-size: 0.92rem;
-		color: var(--text);
-	}
-
-	.providers .muted {
-		margin: 0 0 1rem;
-	}
-
-	.provider-list {
-		list-style: none;
-		margin: 0 0 1.15rem;
-		padding: 0;
-		display: grid;
-		gap: 0.5rem;
-	}
-
-	.provider-list li {
-		display: flex;
-		align-items: center;
-		gap: 0.55rem;
-		font-weight: 500;
-	}
-
-	.privacy {
-		margin: 0;
-		padding-top: 1rem;
-		border-top: 1px solid color-mix(in srgb, var(--sand-deep) 35%, transparent);
-		font-size: 0.88rem;
-		color: var(--text-muted);
-		line-height: 1.5;
-	}
-
-	.features {
-		background: color-mix(in srgb, var(--sand) 28%, transparent);
-		border-block: 1px solid color-mix(in srgb, var(--sand-deep) 32%, transparent);
-	}
-
-	.section-head {
-		max-width: 34rem;
-		margin-bottom: 1.75rem;
-	}
-
-	.section-head h2 {
-		margin: 0 0 0.7rem;
-	}
-
-	.section-head .lead {
-		margin: 0;
-	}
-
-	/* List of features, not a generic 3×2 SaaS card grid */
-	.feature-list {
-		list-style: none;
-		margin: 0 0 1.5rem;
-		padding: 0;
-		display: grid;
-		gap: 0.85rem;
-	}
-
-	@media (min-width: 720px) {
-		.feature-list {
-			grid-template-columns: 1fr 1fr;
-			gap: 1rem 1.75rem;
-		}
-	}
-
-	.feature-list li {
-		display: flex;
-		gap: 0.75rem;
-		align-items: flex-start;
-		padding: 0.35rem 0;
-	}
-
-	.feature-list .dot {
-		width: 0.55rem;
-		height: 0.55rem;
-		margin-top: 0.45rem;
-	}
-
-	.feature-list h3 {
-		margin: 0 0 0.25rem;
-	}
-
-	.feature-list p {
-		margin: 0;
-		color: var(--text-muted);
-		font-size: 0.95rem;
-		line-height: 1.5;
-	}
-
-	.shortcuts {
-		padding: 1.3rem 1.35rem;
-		display: grid;
-		gap: 1.15rem;
-	}
-
-	@media (min-width: 800px) {
-		.shortcuts {
-			grid-template-columns: 0.75fr 1.25fr;
-			align-items: start;
-		}
-	}
-
-	.shortcuts h3 {
-		margin: 0 0 0.3rem;
-	}
-
-	.shortcuts .muted {
-		margin: 0;
-	}
-
-	table {
-		width: 100%;
-		border-collapse: collapse;
-		font-size: 0.9rem;
-	}
-
-	th,
-	td {
-		text-align: left;
-		padding: 0.5rem 0.3rem;
-		border-bottom: 1px solid color-mix(in srgb, var(--sand-deep) 30%, transparent);
-	}
-
-	th {
-		font-size: 0.75rem;
-		font-weight: 600;
-		color: var(--text-faint);
-	}
-
-	.plus {
-		margin: 0 0.22rem;
-		color: var(--text-faint);
-	}
-
-	.download-card {
-		max-width: 44rem;
-		padding: clamp(2rem, 4.5vw, 2.9rem) clamp(1.5rem, 4vw, 2.5rem);
-		text-align: center;
-	}
-
-	.download-copy {
-		max-width: 30rem;
-		margin-inline: auto;
-	}
-
-	.download-copy h2 {
-		margin: 0 0 0.65rem;
-	}
-
-	.download-copy .lead {
-		margin: 0 auto 1.45rem;
-	}
-
-	.soon {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		margin: 0 0 0.9rem;
-		padding: 0.3rem 0.7rem;
-		border-radius: var(--radius-pill);
-		background: color-mix(in srgb, var(--dot-blue) 14%, transparent);
-		border: 1px solid color-mix(in srgb, var(--dot-blue) 30%, transparent);
-		font-size: 0.78rem;
-		font-weight: 600;
-		letter-spacing: 0.01em;
-		color: var(--accent-ink);
-	}
-
-	.soon::before {
-		content: '';
-		width: 0.4rem;
-		height: 0.4rem;
-		border-radius: 50%;
-		background: var(--dot-blue);
-	}
-
-	.download-actions {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: 0.65rem;
-	}
-
-	.faq-wrap h2 {
-		margin: 0 0 1.3rem;
-		text-align: center;
-	}
-
-	.faq-list {
-		display: grid;
-		gap: 0.55rem;
-		max-width: 44rem;
-		margin-inline: auto;
-	}
-
-	.faq {
-		padding: 0;
-		overflow: hidden;
-	}
-
-	.faq summary {
-		cursor: pointer;
-		padding: 0.95rem 1.1rem;
-		font-weight: 600;
-		list-style: none;
-	}
-
-	.faq summary::-webkit-details-marker {
-		display: none;
-	}
-
-	.faq summary::after {
-		content: '+';
-		float: right;
-		color: var(--text-faint);
-		font-weight: 500;
-	}
-
-	.faq[open] summary::after {
-		content: '–';
-	}
-
-	.faq p {
-		margin: 0;
-		padding: 0 1.1rem 1.05rem;
-		color: var(--text-muted);
+	@media (max-width: 560px) {
+		.timeline { grid-template-columns: 3.9rem minmax(0, 1fr); }
+		.now { width: 3.6rem; }
+		.now img { width: 56px; height: 56px; }
+		.now span { font-size: 0.78rem; }
+		.now { top: calc(42vh - 4rem); }
+		.download .wrap { flex-direction: column-reverse; align-items: start; }
 	}
 </style>
