@@ -3,7 +3,7 @@ export const site = {
 	title: 'Tidy: a calendar that runs your scripts, too',
 	description:
 		'Tidy puts your own tasks and your scheduled scripts on one calendar. Everything stays on your computer, and a command line lets AI agents fill it in for you.',
-	url: 'https://tidy.maskedsyntax.com',
+	url: 'https://tidy.launchdoor.studio',
 	locale: 'en_US',
 	github: 'https://github.com/launchdoor-studio/tidy'
 } as const;

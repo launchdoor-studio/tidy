@@ -9,6 +9,13 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# The site moved here from its old address. Keep that domain attached in Netlify so this works.
+[[redirects]]
+  from = "https://tidy.maskedsyntax.com/*"
+  to = "https://tidy.launchdoor.studio/:splat"
+  status = 301
+  force = true
+
 # Prerendered static site — only needed if you add client-side routes later.
 # [[redirects]]
 #   from = "/*"
